@@ -4,7 +4,7 @@
 
 ## Из чего состоит
 
-- `server.ts` – MCP-сервер на stdio (bun). Восемь инструментов: `setup_sources`, `get_portfolio`, `market_brief` (всё одной командой), `portfolio_news`, `watch_portfolio`, `place_order`, `get_price`, `get_odds`.
+- `server.ts` – MCP-сервер на stdio (bun). Восемь базовых инструментов и восемь инструментов аналитики из `research/tools.ts`; всего 16. Контракт: `docs/ANALYTICS.md`.
 - `voiceos.integration.json` – манифест. Имена инструментов в нём и в `server.ts` должны совпадать один в один. Описание инструмента (`description`) – это то, по чему агент VoiceOS решает, что вызвать: правьте его, если агент выбирает не тот инструмент.
 - `verify.ts` – проверка без VoiceOS: сверяет инструменты с манифестом и вызывает каждый.
 - `build.sh` – собирает папку `app/` (один файл сервера, манифест, иконка). VoiceOS установлен из `app/`.
