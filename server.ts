@@ -441,4 +441,12 @@ server.server.setRequestHandler(
   },
 );
 
-if (import.meta.main) await server.connect(new StdioServerTransport());
+if (import.meta.main) {
+  await server.connect(new StdioServerTransport());
+  // Проверка подключения при запуске: результат без ключей – в ~/.market-voice/bybit-status.json
+  const at = new Date().toISOString();
+  portfolio()
+    .then((p) => saveState("bybit-status.json", { at, env: env(), level: level(), connected: p.connected, account: p.account, total: Math.round(p.total), coins: p.holdings.map((h) => `${h.coin} ${h.amount}`) }))
+    .catch((e) => saveState("bybit-status.json", { at, env: env(), level: level(), connected: false, error: String(e?.message ?? e) }))
+    .catch(() => {});
+}
