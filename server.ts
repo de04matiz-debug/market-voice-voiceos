@@ -8,7 +8,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { createHmac } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -16,8 +16,10 @@ const UA = "Mozilla/5.0 (Macintosh) market-voiceos/1.0";
 const STATE_DIR = process.env.MARKET_VOICE_DIR || join(homedir(), ".market-voice");
 
 // ---------- общее ----------
+// Карточка _voiceos_glance уже на экране: агенту не надо перерисовывать её своим блоком ui – так ответ приходит быстрее.
+const REPLY_STYLE = "The card from this tool is already on the user's screen. Do NOT output a ```ui block and do not repeat the card. Reply in Russian, spoken style, 1–2 short sentences, numbers in dollars.";
 function result(data: Record<string, unknown>, blocks: Array<Record<string, unknown>>) {
-  return { content: [{ type: "text" as const, text: JSON.stringify({ ...data, _voiceos_glance: { blocks: blocks.slice(0, 3) } }) }] };
+  return { content: [{ type: "text" as const, text: JSON.stringify({ reply_style: REPLY_STYLE, ...data, _voiceos_glance: { blocks: blocks.slice(0, 3) } }) }] };
 }
 const cut = (s: string, n: number) => (s.length <= n ? s : s.slice(0, n - 1).trimEnd() + "…");
 async function getJson(url: string, init?: RequestInit) {
@@ -265,7 +267,28 @@ async function portfolioNews() {
 }
 
 // ---------- MCP ----------
-const server = new McpServer({ name: "market-voice", version: "2.0.0" });
+const server = new McpServer({ name: "market-voice", version: "2.1.0" });
+
+// Журнал вызовов для отладки: ~/.market-voice/calls.log – инструмент, аргументы, итог. Ключей здесь нет.
+async function logCall(line: Record<string, unknown>) {
+  try { await mkdir(STATE_DIR, { recursive: true }); await appendFile(join(STATE_DIR, "calls.log"), JSON.stringify({ at: new Date().toISOString(), ...line }) + "\n"); } catch {}
+}
+const registerTool = server.registerTool.bind(server);
+(server as any).registerTool = (name: string, cfg: any, handler: any) =>
+  registerTool(name, cfg, async (args: any, extra: any) => {
+    const t0 = Date.now();
+    await logCall({ tool: name, args, phase: "start" });
+    try {
+      const r = await handler(args, extra);
+      const text = r?.content?.[0]?.text ?? "";
+      let glance: unknown = null; try { glance = JSON.parse(text)._voiceos_glance; } catch {}
+      await logCall({ tool: name, phase: "ok", ms: Date.now() - t0, glance });
+      return r;
+    } catch (e) {
+      await logCall({ tool: name, phase: "error", ms: Date.now() - t0, error: String((e as Error)?.message ?? e) });
+      throw e;
+    }
+  });
 
 server.registerTool(
   "setup_sources",
@@ -289,7 +312,7 @@ server.registerTool(
       {
         sources: checked.map((c) => ({ asked: c.asked, name: c.src?.name ?? c.asked, access: c.access, note: c.note, latest: c.items[0]?.title ?? null })),
         saved: keep.length ? keep : DEFAULT_SOURCES,
-        next_step: "Tell the user in Russian which sources you can read fully, which only by headlines (paywall) and which not at all. Then suggest step 2: connect Bybit (API key in the integration settings) to see their portfolio.",
+        next_step: "Tell the user in Russian which sources you can read fully, which only by headlines (paywall) and which not at all. Keep it to one sentence per problem source; skip the ones read fully except a count.",
       },
       [
         { type: "header", icon: "list", title: "Источники", trailing: `${keep.length} из ${checked.length}` },
@@ -311,7 +334,7 @@ server.registerTool(
       {
         ...pf, access_level: level(), access_level_label: LEVELS[level()],
         next_step: pf.connected
-          ? "Summarise the portfolio in Russian. Offer step 3: news on their coins from their sources, or background watch."
+          ? "One sentence in Russian: total in dollars and the biggest holding. No list."
           : "Bybit is not connected, this is a demo portfolio. Tell the user: add API key and secret in the integration settings (Settings → Agent Mode → Integrations → Рынок голосом), a read-only key is enough unless they want trading. Meanwhile you can work with the demo portfolio.",
       },
       [
@@ -340,7 +363,7 @@ server.registerTool(
         access_level: lvl,
         instructions: lvl === "read"
           ? "Answer in Russian: which holdings are affected by which news and how (positive/negative/neutral). Access level is read-only: do NOT suggest trades."
-          : `Answer in Russian: for each affected holding say what the news means for it, then propose a concrete action (hold / buy more / reduce) with a size in US dollars (e.g. «продать ETH на 500 долларов»), and the reason. Make clear it is an idea, not financial advice. ${lvl === "trade" ? "If the user agrees, call place_order – the user will confirm it on screen." : "Trading is off (level «Предлагать сделки»): to execute, the user must switch the access level to «Сделки с подтверждением»."}`,
+          : `Answer in Russian, max 3 short sentences, no ui block: for each affected coin – one reason from the news and one action with a size in US dollars («докупить BTC на 2 000 долларов», «держать ETH»). End with «это идея, не совет». ${lvl === "trade" ? "If the user agrees, call place_order with usd – the user will confirm it on screen." : "Mention in a few words that trading is off at level «Предлагать сделки»."}`,
       },
       [
         { type: "header", icon: "list", title: news.length ? "Новости по вашим монетам" : "Важных новостей нет", trailing: cut(coins.join(", ") || "портфель пуст", 40) },
