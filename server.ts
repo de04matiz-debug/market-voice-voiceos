@@ -60,30 +60,66 @@ function level(): Level {
 
 // ---------- шаг 1: источники ----------
 type Access = "full" | "headlines" | "none";
-type Source = { id: string; name: string; kind: "rss" | "telegram"; url: string; paywall?: boolean };
+type Source = { id: string; name: string; kind: "rss" | "telegram"; url: string; paywall?: boolean; tg?: string };
+// Каталог проверен 04.12.2026: все ленты и каналы отдают свежие записи. tg – телеграм-канал издания, если сайт закрыт.
+const rss = (id: string, name: string, url: string, aliases: string[], extra: Partial<Source> = {}) => ({ id, name, kind: "rss" as const, url, aliases, ...extra });
+const tgc = (handle: string, name: string, aliases: string[]) => ({ id: `tg:${handle}`, name, kind: "telegram" as const, url: `https://t.me/s/${handle}`, aliases });
 const CATALOG: Array<Source & { aliases: string[] }> = [
-  { id: "forklog", name: "ForkLog", kind: "rss", url: "https://forklog.com/feed", aliases: ["forklog", "форклог"] },
-  { id: "cointelegraph", name: "Cointelegraph", kind: "rss", url: "https://cointelegraph.com/rss", aliases: ["cointelegraph", "коинтелеграф", "кointelegraph"] },
-  { id: "ft", name: "Financial Times", kind: "rss", url: "https://www.ft.com/rss/home/international", paywall: true, aliases: ["ft", "financial times", "файненшл таймс", "фт", "файнэншл"] },
-  { id: "bloomberg", name: "Bloomberg", kind: "rss", url: "https://feeds.bloomberg.com/markets/news.rss", paywall: true, aliases: ["bloomberg", "блумберг"] },
-  { id: "kommersant", name: "Коммерсант", kind: "rss", url: "https://www.kommersant.ru/RSS/news.xml", aliases: ["коммерсант", "kommersant", "ъ"] },
-  { id: "rbc", name: "РБК", kind: "rss", url: "https://rssexport.rbc.ru/rbcnews/news/30/full.rss", aliases: ["рбк", "rbc"] },
-  { id: "coindesk", name: "CoinDesk", kind: "rss", url: "https://www.coindesk.com/arc/outboundfeeds/rss/", aliases: ["coindesk", "коиндеск"] },
+  // крипта
+  rss("forklog", "ForkLog", "https://forklog.com/feed", ["forklog", "форклог"], { tg: "forklog" }),
+  rss("cointelegraph", "Cointelegraph", "https://cointelegraph.com/rss", ["cointelegraph", "коинтелеграф"]),
+  rss("coindesk", "CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/", ["coindesk", "коиндеск"]),
+  rss("incrypted", "Incrypted", "https://incrypted.com/feed/", ["incrypted", "инкриптед"], { tg: "incrypted" }),
+  rss("bitsmedia", "Bits.media", "https://bits.media/rss2/", ["bits.media", "bitsmedia", "битсмедиа", "битс медиа"], { tg: "bitsmedia" }),
+  // рынки и экономика, Россия
+  rss("rbc", "РБК", "https://rssexport.rbc.ru/rbcnews/news/30/full.rss", ["рбк", "rbc"], { tg: "rbc_news" }),
+  rss("kommersant", "Коммерсант", "https://www.kommersant.ru/rss/section-finance.xml", ["коммерсант", "kommersant", "ъ"]),
+  rss("vedomosti", "Ведомости", "https://www.vedomosti.ru/rss/rubric/finance", ["ведомости", "vedomosti"]),
+  rss("interfax", "Интерфакс", "https://www.interfax.ru/rss.asp", ["интерфакс", "interfax"], { tg: "interfaxonline" }),
+  rss("tass", "ТАСС", "https://tass.ru/rss/v2.xml", ["тасс", "tass"], { tg: "tass_agency" }),
+  rss("ria", "РИА Новости", "https://ria.ru/export/rss2/index.xml", ["риа", "ria"]),
+  rss("prime", "Прайм", "https://1prime.ru/export/rss2/finance/index.xml", ["прайм", "prime", "1prime"]),
+  rss("frank", "Frank Media", "https://frankmedia.ru/feed", ["frank media", "фрэнк медиа", "франк медиа", "frankmedia"], { tg: "frank_media" }),
+  rss("thebell", "The Bell", "https://thebell.io/feed", ["the bell", "thebell", "белл"]),
+  rss("banki", "Банки.ру", "https://www.banki.ru/xml/news.rss", ["банки.ру", "банки ру", "banki.ru", "banki"]),
+  rss("cbr", "Банк России", "https://www.cbr.ru/rss/RssNews", ["цб", "центробанк", "банк россии", "cbr"], { tg: "centralbank_russia" }),
+  // мир
+  rss("ft", "Financial Times", "https://www.ft.com/rss/home/international", ["ft", "financial times", "файненшл таймс", "фт", "файнэншл"], { paywall: true }),
+  rss("bloomberg", "Bloomberg", "https://feeds.bloomberg.com/markets/news.rss", ["bloomberg", "блумберг"], { paywall: true }),
+  rss("economist", "The Economist", "https://www.economist.com/finance-and-economics/rss.xml", ["economist", "экономист"], { paywall: true }),
+  rss("cnbc", "CNBC", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114", ["cnbc", "сиэнбиси"]),
+  // телеграм-каналы про рынки и крипту
+  tgc("markettwits", "MarketTwits", ["markettwits", "маркеттвитс", "маркет твитс"]),
+  tgc("banksta", "Банкста", ["банкста", "banksta"]),
+  tgc("russianmacro", "MMI", ["mmi", "ммi", "русская макро"]),
+  tgc("spydell_finance", "Spydell", ["spydell", "спайделл", "спайдел"]),
+  tgc("cryptach", "Криптач", ["криптач", "cryptach"]),
+  tgc("bankrollo", "Bankrollo", ["bankrollo", "банкролло"]),
 ];
 const DEFAULT_SOURCES = ["forklog", "cointelegraph"];
 
+// Короткие названия («ъ», «фт», «цб») – только целым словом, длинные – вхождением.
+const hasAlias = (s: string, a: string) => (a.length >= 4 ? s.includes(a) : new RegExp(`(^|[^a-zа-яё0-9])${a.replace(/[.]/g, "\\.")}($|[^a-zа-яё0-9])`, "i").test(s));
 function resolveSource(raw: string): Source | null {
   const s = raw.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, "");
   if (!s) return null;
   const tg = s.match(/^(?:@|t\.me\/(?:s\/)?|телеграм[- ]?канал\s+|tg:)([a-z0-9_]{4,})/i);
-  if (tg) return { id: `tg:${tg[1]}`, name: `@${tg[1]}`, kind: "telegram", url: `https://t.me/s/${tg[1]}` };
-  const hit = CATALOG.find((c) => c.aliases.some((a) => s === a || s.includes(a)) || s.includes(c.id));
-  if (hit) { const { aliases, ...src } = hit; return src; }
+  if (tg) return CATALOG.find((c) => c.id === `tg:${tg[1]}`) ?? { id: `tg:${tg[1]}`, name: `@${tg[1]}`, kind: "telegram", url: `https://t.me/s/${tg[1]}` };
+  const hit = CATALOG.find((c) => c.aliases.some((a) => s === a || hasAlias(s, a)) || s === c.id);
+  if (hit) {
+    const { aliases, ...src } = hit;
+    // «канал форклог», «тг РБК» – телеграм-канал издания
+    if (src.tg && /(^|\s)(канал|тг|телеграм|telegram)/.test(s)) return { id: `tg:${src.tg}`, name: `${src.name} в Telegram`, kind: "telegram", url: `https://t.me/s/${src.tg}` };
+    return src;
+  }
   if (/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/.test(s)) return { id: `rss:${s}`, name: s.split("/")[0], kind: "rss", url: `https://${s}` };
   return null;
 }
 function sourceById(id: string): Source | null {
-  if (id.startsWith("tg:")) return resolveSource("@" + id.slice(3));
+  if (id.startsWith("tg:")) {
+    const h = id.slice(3), ed = CATALOG.find((c) => c.tg === h);
+    return ed ? { id, name: `${ed.name} в Telegram`, kind: "telegram", url: `https://t.me/s/${h}` } : resolveSource("@" + h);
+  }
   if (id.startsWith("rss:")) return resolveSource(id.slice(4));
   return resolveSource(id);
 }
@@ -237,8 +273,17 @@ server.registerTool(
   async ({ sources }) => {
     const parts = sources.split(/[,;\n]+|\s+и\s+/).map((s) => s.trim()).filter(Boolean);
     const resolved = parts.map((p) => ({ asked: p, src: resolveSource(p) }));
-    const checked = await Promise.all(resolved.map(async (r) => (r.src ? { ...r, ...(await readSource(r.src)) } : { ...r, access: "none" as Access, note: "не знаю такого источника – назовите сайт или @канал", items: [] })));
-    const keep = checked.filter((c) => c.src && c.access !== "none").map((c) => c.src!.id);
+    const checked = await Promise.all(resolved.map(async (r) => {
+      if (!r.src) return { ...r, access: "none" as Access, note: "не знаю такого источника – назовите сайт или @канал", items: [] as News[], use: null as string | null };
+      const read = await readSource(r.src);
+      if (read.access === "none" && r.src.tg) {
+        // сайт закрыт – пробуем телеграм-канал того же издания
+        const alt = await readSource({ id: `tg:${r.src.tg}`, name: r.src.name, kind: "telegram", url: `https://t.me/s/${r.src.tg}` });
+        if (alt.access === "full") return { ...r, ...alt, note: `сайт ${read.note}, читаю их канал @${r.src.tg}`, use: `tg:${r.src.tg}` };
+      }
+      return { ...r, ...read, use: read.access === "none" ? null : r.src.id };
+    }));
+    const keep = [...new Set(checked.map((c) => c.use).filter(Boolean) as string[])];
     await saveState("sources.json", keep.length ? keep : DEFAULT_SOURCES);
     return result(
       {
@@ -295,7 +340,7 @@ server.registerTool(
         access_level: lvl,
         instructions: lvl === "read"
           ? "Answer in Russian: which holdings are affected by which news and how (positive/negative/neutral). Access level is read-only: do NOT suggest trades."
-          : `Answer in Russian: for each affected holding say what the news means for it, then propose a concrete action (hold / buy more / reduce) with a size relative to the position, and the reason. Make clear it is an idea, not financial advice. ${lvl === "trade" ? "If the user agrees, call place_order – the user will confirm it on screen." : "Trading is off (level «Предлагать сделки»): to execute, the user must switch the access level to «Сделки с подтверждением»."}`,
+          : `Answer in Russian: for each affected holding say what the news means for it, then propose a concrete action (hold / buy more / reduce) with a size in US dollars (e.g. «продать ETH на 500 долларов»), and the reason. Make clear it is an idea, not financial advice. ${lvl === "trade" ? "If the user agrees, call place_order – the user will confirm it on screen." : "Trading is off (level «Предлагать сделки»): to execute, the user must switch the access level to «Сделки с подтверждением»."}`,
       },
       [
         { type: "header", icon: "list", title: news.length ? "Новости по вашим монетам" : "Важных новостей нет", trailing: cut(coins.join(", ") || "портфель пуст", 40) },
@@ -359,28 +404,58 @@ server.registerTool(
   },
 );
 
+// Точность пары на споте: сколько знаков у количества монет и у суммы, минимальный ордер
+async function spotRules(sym: string) {
+  const d: any = await getJson(`https://api.bybit.com/v5/market/instruments-info?category=spot&symbol=${sym}`);
+  const f = d?.result?.list?.[0]?.lotSizeFilter;
+  if (!f) throw new Error(`На Bybit нет спотовой пары ${sym}.`);
+  const dec = (x: string) => (x.includes(".") ? x.replace(/0+$/, "").split(".")[1].length : 0);
+  return { baseDec: dec(f.basePrecision ?? "1"), quoteDec: dec(f.quotePrecision ?? "0.01"), minQty: +(f.minOrderQty ?? 0), minAmt: +(f.minOrderAmt ?? 0) };
+}
+const floorTo = (x: number, d: number) => Math.floor(x * 10 ** d + 1e-9) / 10 ** d;
+const num = (v: unknown) => (v === undefined || v === null || String(v).trim() === "" ? null : Number(String(v).replace(",", ".").replace(/[^0-9.]/g, "")));
+
 server.registerTool(
   "place_order",
   {
     title: "Сделка на Bybit",
     description: "Place a spot market order on Bybit after user confirmation.",
-    inputSchema: { symbol: z.string(), side: z.string(), qty: z.union([z.number(), z.string()]) },
+    inputSchema: {
+      symbol: z.string(),
+      side: z.string(),
+      usd: z.union([z.number(), z.string()]).optional(),
+      qty: z.union([z.number(), z.string()]).optional(),
+    },
   },
-  async ({ symbol, side, qty }) => {
+  async ({ symbol, side, usd: usdArg, qty }) => {
     const lvl = level();
     if (lvl !== "trade") throw new Error(`Сделки выключены: уровень доступа «${LEVELS[lvl]}». Чтобы агент мог ставить ордера, выберите «${LEVELS.trade}» в настройках интеграции.`);
     if (!hasKeys()) throw new Error("Bybit не подключён: добавьте ключ и секрет API в настройках интеграции.");
     if (env() === "real" && process.env.ALLOW_REAL_TRADING !== "true") throw new Error("Боевой счёт: сделки отключены в этой версии. Для показа используйте демо-счёт Bybit.");
-    const amount = Number(String(qty).replace(",", "."));
-    if (!isFinite(amount) || amount <= 0) throw new Error(`Количество «${qty}» – не число больше нуля.`);
     const s = side.toLowerCase().startsWith("s") || side.toLowerCase().startsWith("п") ? "Sell" : "Buy";
-    const sym = ticker(symbol);
-    const r = await bybitPrivate("POST", "/v5/order/create", { category: "spot", symbol: sym, side: s, orderType: "Market", qty: String(amount), marketUnit: "baseCoin" });
+    const sym = ticker(symbol), coin = sym.replace(/USDT$/, "");
+    const dollars = num(usdArg), coins = num(qty);
+    if (!(dollars && dollars > 0) && !(coins && coins > 0)) throw new Error("Назовите сумму в долларах или количество монет больше нуля.");
+    const [rules, price] = await Promise.all([spotRules(sym), getPrice(sym).then((p) => p.last_price)]);
+    let params: Record<string, string>, approxCoins: number, approxUsd: number;
+    if (dollars && dollars > 0) {
+      const amt = floorTo(dollars, Math.min(rules.quoteDec, 2));
+      if (amt < rules.minAmt) throw new Error(`Минимальный ордер по ${coin} на Bybit – ${usd(rules.minAmt)}.`);
+      params = { category: "spot", symbol: sym, side: s, orderType: "Market", qty: String(amt), marketUnit: "quoteCoin" };
+      approxUsd = amt; approxCoins = amt / price;
+    } else {
+      const q = floorTo(coins!, rules.baseDec);
+      if (q <= 0 || q < rules.minQty) throw new Error(`Слишком мало: минимальный ордер по ${coin} на Bybit – ${rules.minQty} ${coin}.`);
+      params = { category: "spot", symbol: sym, side: s, orderType: "Market", qty: String(q), marketUnit: "baseCoin" };
+      approxCoins = q; approxUsd = q * price;
+    }
+    const r = await bybitPrivate("POST", "/v5/order/create", params);
+    const coinsText = `${floorTo(approxCoins, Math.min(rules.baseDec, 6)).toString().replace(".", ",")} ${coin}`;
     return result(
-      { order_id: r.orderId, symbol: sym, side: s, qty: amount, account: ENV_LABEL[env()] },
+      { order_id: r.orderId, symbol: sym, side: s, usd: Math.round(approxUsd * 100) / 100, coins: approxCoins, price, account: ENV_LABEL[env()] },
       [
-        { type: "header", icon: "check", title: `${s === "Buy" ? "Куплено" : "Продано"}: ${amount} ${sym.replace(/USDT$/, "")}`, trailing: cut(ENV_LABEL[env()], 40) },
-        { type: "keyValue", pairs: [["Ордер", cut(r.orderId, 60)], ["Тип", "по рынку, спот"]] },
+        { type: "header", icon: "check", title: `${s === "Buy" ? "Куплено" : "Продано"} ${coin} на ${usd(approxUsd)}`, trailing: cut(ENV_LABEL[env()], 40) },
+        { type: "keyValue", pairs: [["Количество", `≈ ${coinsText}`], ["Цена", usd(price)], ["Ордер", cut(r.orderId, 60)]] },
       ],
     );
   },

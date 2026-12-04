@@ -1,44 +1,150 @@
 {
   "schemaVersion": 1,
   "id": "ru.vibecode.market-voice",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "name": "Рынок голосом",
   "summary": "Личный крипто-аналитик: ваши источники новостей, ваш портфель Bybit и сделки только с вашего подтверждения.",
   "description": "Для трейдера, у которого руки заняты терминалом. Шаг 1 – назовите источники («ForkLog, Financial Times и @wublockchain»): агент проверит, что читает целиком, что только по заголовкам, а что закрыто. Шаг 2 – подключите Bybit ключом API, агент увидит портфель. Шаг 3 – агент сам ищет новости по вашим монетам, в фоне следит за ними и приходит с идеей сделки. Уровни доступа: только смотреть, предлагать сделки, сделки с подтверждением.",
-  "publisher": { "id": "vibecode-nights", "name": "Vibecode Nights" },
-  "categories": ["finance", "news"],
-  "runtime": { "kind": "local-mcp", "command": "bun", "args": ["server.ts"] },
+  "publisher": {
+    "id": "vibecode-nights",
+    "name": "Vibecode Nights"
+  },
+  "categories": [
+    "finance",
+    "news"
+  ],
+  "runtime": {
+    "kind": "local-mcp",
+    "command": "bun",
+    "args": [
+      "server.ts"
+    ]
+  },
   "auth": {
     "kind": "apiKey",
     "fields": [
-      { "key": "BYBIT_API_KEY", "label": "Bybit API key", "secret": true, "placeholder": "из Bybit → API Management", "required": false },
-      { "key": "BYBIT_API_SECRET", "label": "Bybit API secret", "secret": true, "placeholder": "секрет ключа", "required": false }
+      {
+        "key": "BYBIT_API_KEY",
+        "label": "Bybit API key",
+        "secret": true,
+        "placeholder": "из Bybit → API Management",
+        "required": false
+      },
+      {
+        "key": "BYBIT_API_SECRET",
+        "label": "Bybit API secret",
+        "secret": true,
+        "placeholder": "секрет ключа",
+        "required": false
+      }
     ]
   },
   "preferences": [
     {
-      "name": "ACCESS_LEVEL", "title": "Уровень доступа агента", "type": "select", "default": "suggest",
+      "name": "ACCESS_LEVEL",
+      "title": "Уровень доступа агента",
+      "type": "select",
+      "default": "suggest",
       "options": [
-        { "label": "Только смотреть", "value": "read" },
-        { "label": "Предлагать сделки", "value": "suggest" },
-        { "label": "Сделки с подтверждением", "value": "trade" }
+        {
+          "label": "Только смотреть",
+          "value": "read"
+        },
+        {
+          "label": "Предлагать сделки",
+          "value": "suggest"
+        },
+        {
+          "label": "Сделки с подтверждением",
+          "value": "trade"
+        }
       ]
     },
     {
-      "name": "BYBIT_ENV", "title": "Счёт Bybit", "type": "select", "default": "demo",
+      "name": "BYBIT_ENV",
+      "title": "Счёт Bybit",
+      "type": "select",
+      "default": "demo",
       "options": [
-        { "label": "Демо-счёт", "value": "demo" },
-        { "label": "Тестовая сеть", "value": "testnet" },
-        { "label": "Боевой счёт", "value": "real" }
+        {
+          "label": "Демо-счёт",
+          "value": "demo"
+        },
+        {
+          "label": "Тестовая сеть",
+          "value": "testnet"
+        },
+        {
+          "label": "Боевой счёт",
+          "value": "real"
+        }
       ]
     }
   ],
   "permissions": [
-    { "kind": "network", "domains": ["api.bybit.com", "api-demo.bybit.com", "api-testnet.bybit.com", "gamma-api.polymarket.com", "cointelegraph.com", "forklog.com", "www.ft.com", "feeds.bloomberg.com", "www.bloomberg.com", "www.kommersant.ru", "rssexport.rbc.ru", "www.coindesk.com", "t.me"] },
-    { "kind": "background" },
-    { "kind": "notify" }
+    {
+      "kind": "network",
+      "domains": [
+        "1prime.ru",
+        "api-demo.bybit.com",
+        "api-testnet.bybit.com",
+        "api.bybit.com",
+        "bits.media",
+        "cointelegraph.com",
+        "feeds.bloomberg.com",
+        "forklog.com",
+        "frankmedia.ru",
+        "gamma-api.polymarket.com",
+        "incrypted.com",
+        "ria.ru",
+        "rssexport.rbc.ru",
+        "search.cnbc.com",
+        "t.me",
+        "tass.ru",
+        "thebell.io",
+        "www.banki.ru",
+        "www.bloomberg.com",
+        "www.cbr.ru",
+        "www.coindesk.com",
+        "www.economist.com",
+        "www.ft.com",
+        "www.interfax.ru",
+        "www.kommersant.ru",
+        "www.vedomosti.ru"
+      ]
+    },
+    {
+      "kind": "background"
+    },
+    {
+      "kind": "notify"
+    }
   ],
-  "asr": { "vocabulary": ["Bybit", "Байбит", "Polymarket", "Полимаркет", "ForkLog", "Financial Times", "Bloomberg", "биткоин", "эфир", "солана", "фандинг"] },
+  "asr": {
+    "vocabulary": [
+      "Bloomberg",
+      "Bybit",
+      "Financial Times",
+      "ForkLog",
+      "Frank Media",
+      "Incrypted",
+      "MarketTwits",
+      "Polymarket",
+      "The Bell",
+      "USDT",
+      "Байбит",
+      "Банкста",
+      "Ведомости",
+      "Интерфакс",
+      "Полимаркет",
+      "ТАСС",
+      "Тезер",
+      "биткоин",
+      "солана",
+      "фандинг",
+      "эфир"
+    ]
+  },
   "tools": [
     {
       "name": "setup_sources",
@@ -47,22 +153,33 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "sources": { "type": "string", "description": "Comma-separated sources: media names (ForkLog, Cointelegraph, Financial Times, Bloomberg, Коммерсант, РБК, CoinDesk), site domains, or Telegram channels as @name." }
+          "sources": {
+            "type": "string",
+            "description": "Comma-separated sources as the user named them. Known media: ForkLog, Cointelegraph, CoinDesk, Incrypted, Bits.media, РБК, Коммерсант, Ведомости, Интерфакс, ТАСС, РИА, Прайм, Frank Media, The Bell, Банки.ру, ЦБ, Financial Times, Bloomberg, The Economist, CNBC. Known Telegram channels: MarketTwits, Банкста, MMI, Spydell, Криптач, Bankrollo. Any other site domain or Telegram channel as @name. «канал X» / «тг X» means the outlet's Telegram channel."
+          }
         },
-        "required": ["sources"]
+        "required": [
+          "sources"
+        ]
       }
     },
     {
       "name": "get_portfolio",
       "title": "Портфель на Bybit",
       "description": "Step 2. Show the user's Bybit portfolio: coins, amounts, USD value, and the current access level. If Bybit is not connected, shows a demo portfolio and explains how to connect. Use for: «что у меня в портфеле», «подключи Bybit», «сколько у меня денег», «какой у тебя доступ».",
-      "inputSchema": { "type": "object", "properties": {} }
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
     },
     {
       "name": "portfolio_news",
       "title": "Новости по портфелю",
       "description": "Step 3. Find fresh news from the user's chosen sources that mention the coins they hold, so you can explain the impact and propose actions according to the access level. Use for: «что по моим монетам», «есть новости по портфелю», «что мне сейчас делать», «стоит ли что-то продать или докупить».",
-      "inputSchema": { "type": "object", "properties": {} }
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
     },
     {
       "name": "watch_portfolio",
@@ -70,22 +187,50 @@
       "description": "Watch the user's sources in the background and come back proactively as soon as a fresh news item about one of their coins appears (sends a notification, then returns the news with price and position). Use for: «следи за портфелем», «скажи, если будет что-то важное по моим монетам», «мониторь новости».",
       "inputSchema": {
         "type": "object",
-        "properties": { "minutes": { "type": "number", "description": "How long to watch, 1–120 minutes. Default 30." } }
+        "properties": {
+          "minutes": {
+            "type": "number",
+            "description": "How long to watch, 1–120 minutes. Default 30."
+          }
+        }
       },
-      "execution": { "mode": "background", "estimatedDurationMs": 60000 }
+      "execution": {
+        "mode": "background",
+        "estimatedDurationMs": 60000
+      }
     },
     {
       "name": "place_order",
       "title": "Сделка на Bybit",
-      "description": "Buy or sell a coin on the user's Bybit account with a spot market order. Works only when the access level is «Сделки с подтверждением»; the user confirms and can edit the order on screen first. Use when the user agrees to a trade: «купи 0,5 SOL», «продай половину эфира», «да, сокращай». Convert «половину/треть позиции» into an exact coin amount from get_portfolio.",
+      "description": "Buy or sell a coin on the user's Bybit account with a spot market order. Works only when the access level is «Сделки с подтверждением»; the user confirms and can edit the order on screen first. Use when the user agrees to a trade: «купи эфира на 100 долларов», «продай биткоина на 200 долларов», «продай половину эфира», «да, сокращай». Prefer a dollar amount: put it in usd. Only when the user names coins («купи 0,5 SOL») put it in qty. For «половину/треть позиции» take the USD value of the position from get_portfolio and put the share in usd. Fill exactly one of usd or qty.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "symbol": { "type": "string", "description": "Coin ticker, e.g. BTC, ETH, SOL." },
-          "side": { "type": "string", "enum": ["Buy", "Sell"], "description": "Buy or Sell." },
-          "qty": { "type": "string", "description": "Amount in coins, e.g. \"0.5\"." }
+          "symbol": {
+            "type": "string",
+            "description": "Coin ticker, e.g. BTC, ETH, SOL."
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "Buy",
+              "Sell"
+            ],
+            "description": "Buy or Sell."
+          },
+          "usd": {
+            "type": "string",
+            "description": "Order size in US dollars (USDT), e.g. \"100\". Preferred."
+          },
+          "qty": {
+            "type": "string",
+            "description": "Order size in coins, e.g. \"0.5\". Only if the user named coins."
+          }
         },
-        "required": ["symbol", "side", "qty"]
+        "required": [
+          "symbol",
+          "side"
+        ]
       },
       "confirmation": {
         "schemaVersion": 1,
@@ -93,16 +238,58 @@
           "type": "card",
           "title": "Сделка на Bybit",
           "children": [
-            { "type": "select", "bind": "{{side}}", "label": "Действие", "required": true, "options": [{ "label": "Купить", "value": "Buy" }, { "label": "Продать", "value": "Sell" }] },
-            { "type": "textField", "bind": "{{symbol}}", "label": "Монета", "required": true },
-            { "type": "textField", "bind": "{{qty}}", "label": "Количество, монет", "required": true },
-            { "type": "text", "text": "Ордер по рынку, спот. {{side}} {{qty}} {{symbol}}." }
+            {
+              "type": "select",
+              "bind": "{{side}}",
+              "label": "Действие",
+              "required": true,
+              "options": [
+                {
+                  "label": "Купить",
+                  "value": "Buy"
+                },
+                {
+                  "label": "Продать",
+                  "value": "Sell"
+                }
+              ]
+            },
+            {
+              "type": "textField",
+              "bind": "{{symbol}}",
+              "label": "Монета",
+              "required": true
+            },
+            {
+              "type": "textField",
+              "bind": "{{usd}}",
+              "label": "Сумма, USDT"
+            },
+            {
+              "type": "textField",
+              "bind": "{{qty}}",
+              "label": "Или количество монет"
+            },
+            {
+              "type": "text",
+              "text": "Ордер по рынку на споте. Если указана сумма в долларах, количество монет не нужно."
+            }
           ],
           "footer": [
-            { "type": "actions", "items": [
-              { "label": "Отмена", "role": "cancel" },
-              { "label": "Отправить ордер", "role": "confirm", "color": "accent" }
-            ] }
+            {
+              "type": "actions",
+              "items": [
+                {
+                  "label": "Отмена",
+                  "role": "cancel"
+                },
+                {
+                  "label": "Отправить ордер",
+                  "role": "confirm",
+                  "color": "accent"
+                }
+              ]
+            }
           ]
         }
       }
@@ -113,8 +300,15 @@
       "description": "Live price of a coin on Bybit: price, 24h and 1h change, high/low, funding, open interest. Use for «сколько стоит биткоин», «что с эфиром», «почему упал биткоин» (then also portfolio_news). Map names: биткоин → BTC, эфир → ETH, солана → SOL, тон → TON, рипл → XRP.",
       "inputSchema": {
         "type": "object",
-        "properties": { "symbol": { "type": "string", "description": "Coin ticker, e.g. BTC." } },
-        "required": ["symbol"]
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "description": "Coin ticker, e.g. BTC."
+          }
+        },
+        "required": [
+          "symbol"
+        ]
       }
     },
     {
@@ -123,8 +317,15 @@
       "description": "Crowd probabilities from Polymarket prediction markets: crypto prices, Fed rates, politics. Use for «какие шансы, что биткоин будет выше 52 тысяч», «что рынок думает про ставку ФРС». Query in English.",
       "inputSchema": {
         "type": "object",
-        "properties": { "query": { "type": "string", "description": "Search phrase in English, e.g. \"bitcoin price\"." } },
-        "required": ["query"]
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search phrase in English, e.g. \"bitcoin price\"."
+          }
+        },
+        "required": [
+          "query"
+        ]
       }
     }
   ]

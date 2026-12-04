@@ -19,7 +19,7 @@ const calls: Array<[string, Record<string, unknown>, boolean?]> = [
   ["get_portfolio", {}],
   ["portfolio_news", {}],
   ["watch_portfolio", { minutes: 1 }],
-  ["place_order", { symbol: "SOL", side: "Sell", qty: "1" }, true], // уровень «Предлагать» – сделка должна быть отклонена
+  ["place_order", { symbol: "ETH", side: "Sell", usd: "100" }, true], // уровень «Предлагать» – сделка должна быть отклонена
   ["get_price", { symbol: "биткоин" }],
   ["get_odds", { query: "bitcoin price" }],
 ];
