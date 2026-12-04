@@ -17,6 +17,7 @@ console.log("✓ инструменты совпадают:", served);
 const calls: Array<[string, Record<string, unknown>, boolean?]> = [
   ["setup_sources", { sources: "ForkLog, Financial Times, Bloomberg, РБК, @forklog, Cointelegraph" }],
   ["get_portfolio", {}],
+  ["market_brief", {}],
   ["portfolio_news", {}],
   ["watch_portfolio", { minutes: 1 }],
   ["place_order", { symbol: "ETH", side: "Sell", usd: "100" }, true], // уровень «Предлагать» – сделка должна быть отклонена

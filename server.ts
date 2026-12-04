@@ -252,7 +252,11 @@ const COIN_WORDS: Record<string, string[]> = {
   BTC: ["bitcoin", "биткоин", "btc", "биткойн"], ETH: ["ethereum", "эфир", "eth", "ether"], SOL: ["solana", "солан", "sol "],
   TON: ["toncoin", " ton", "тонкоин", "telegram"], XRP: ["xrp", "ripple", "рипл"], DOGE: ["doge", "dogecoin", "дог"],
   BNB: ["bnb", "binance"], ADA: ["cardano", "ada "], USDT: ["tether", "usdt"],
+  TRUMP: ["$trump", "trump coin", "trump token", "official trump", "мемкоин трампа", "токен трампа", "монета трампа", "монеты трампа"],
 };
+// Макро: что двигает весь крипторынок
+const MACRO_WORDS = ["trump", "трамп", "fed ", "фрс", "powell", "пауэлл", "sec ", "etf", "tariff", "пошлин", "ставк", "rate cut", "cpi", "инфляц", "регулир", "blackrock", "microstrategy", "strategy "];
+const macroIn = (text: string) => { const t = " " + text.toLowerCase() + " "; return MACRO_WORDS.filter((w) => t.includes(w)).map((w) => w.trim()); };
 function coinsIn(text: string, coins: string[]) {
   const t = " " + text.toLowerCase() + " ";
   return coins.filter((c) => (COIN_WORDS[c] ?? [c.toLowerCase()]).some((w) => t.includes(w)) || t.includes(` ${c.toLowerCase()} `));
@@ -370,6 +374,43 @@ server.registerTool(
         news.length
           ? { type: "list", rows: news.slice(0, 6).map((n) => ({ title: cut(n.title, 60), subtitle: cut(`${n.source}, ${ago(n.date)}`, 72), trailing: cut(n.coins.join(", "), 24) })) }
           : { type: "keyValue", pairs: [["Источники", cut(sources.join(", "), 80)], ["За 36 часов", "ничего о ваших монетах"]] },
+      ],
+    );
+  },
+);
+
+// Одна команда вместо пяти: новости (монеты + макро), цены с диапазоном за сутки, портфель – агент выдаёт идею с точкой входа.
+server.registerTool(
+  "market_brief",
+  { title: "Сводка рынка", description: "One-command market brief with entry points.", inputSchema: {} },
+  async () => {
+    const [pf, sources] = await Promise.all([portfolio(), mySources()]);
+    const held = pf.holdings.map((h) => h.coin).filter((c) => !["USDT", "USDC"].includes(c));
+    const watch = [...new Set([...held, "BTC", "ETH", "SOL"])];
+    const news = (await collectNews(sources))
+      .filter((n) => Date.now() - n.date.getTime() < 24 * 3600e3)
+      .map((n) => { const t = n.title + " " + n.text.slice(0, 300); return { ...n, coins: coinsIn(t, [...watch, "TRUMP", "XRP", "TON", "DOGE"]), macro: macroIn(t) }; })
+      .filter((n) => n.coins.length || n.macro.length)
+      .map((n) => ({ ...n, score: (n.macro.length ? 2 : 0) + (n.coins.some((c) => held.includes(c)) ? 2 : n.coins.length ? 1 : 0) - (Date.now() - n.date.getTime()) / (12 * 3600e3) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8);
+    const focus = [...new Set([...news.flatMap((n) => n.coins), ...held])].filter((c) => c !== "USDT").slice(0, 4);
+    const prices = (await Promise.all((focus.length ? focus : ["BTC", "ETH"]).map((c) => getPrice(c).catch(() => null)))).filter(Boolean) as Awaited<ReturnType<typeof getPrice>>[];
+    const cash = pf.holdings.filter((h) => ["USDT", "USDC"].includes(h.coin)).reduce((x, h) => x + h.usd, 0);
+    const lvl = level();
+    return result(
+      {
+        account: pf.account, holdings: pf.holdings, cash_usd: Math.round(cash), access_level: lvl,
+        news: news.map((n) => ({ title: n.title, text: n.text, coins: n.coins, macro: n.macro, source: n.source, ago: ago(n.date) })),
+        prices: prices.map((p) => ({ coin: p.symbol.replace(/USDT$/, ""), price: p.last_price, change_24h: p.change_24h, change_1h: p.change_1h, low_24h: p.low_24h, high_24h: p.high_24h, funding: p.funding_rate })),
+        instructions: `Answer in Russian, spoken, max 4 short sentences, no ui block. 1) The single most important news: who did what («Трамп заявил…», «ФРС…», «в ETF пришло…»). 2) Which coin it moves and which way (вверх / вниз). 3) ${lvl === "read" ? "No trade ideas: access level is read-only." : "Entry point: a concrete price level from prices (support ≈ low_24h, resistance ≈ high_24h) – e.g. «вход в ETH от 1 540 долларов, на 500 долларов», size in dollars within cash_usd or the position."} 4) End with «это идея, не совет».${lvl === "trade" ? " If the user agrees, call place_order with usd." : ""}`,
+      },
+      [
+        { type: "header", icon: "chart", title: "Сводка рынка", trailing: cut(`${sources.length} источн. · ${pf.connected ? "Bybit" : "демо"}`, 40) },
+        { type: "stats", items: prices.slice(0, 3).map((p) => ({ label: p.symbol.replace(/USDT$/, ""), value: `${cut(usd(p.last_price), 12)} ${pct(p.change_24h)}` })) },
+        news.length
+          ? { type: "list", rows: news.slice(0, 4).map((n) => ({ title: cut(n.title, 60), subtitle: cut(`${n.source}, ${ago(n.date)}`, 72), trailing: cut((n.coins.length ? n.coins : n.macro).slice(0, 2).join(", "), 24) })) }
+          : { type: "keyValue", pairs: [["Новости", "за сутки ничего важного"]] },
       ],
     );
   },

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "ru.vibecode.market-voice",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "name": "Рынок голосом",
   "summary": "Личный крипто-аналитик: ваши источники новостей, ваш портфель Bybit и сделки только с вашего подтверждения.",
   "description": "Для трейдера, у которого руки заняты терминалом. Шаг 1 – назовите источники («ForkLog, Financial Times и @wublockchain»): агент проверит, что читает целиком, что только по заголовкам, а что закрыто. Шаг 2 – подключите Bybit ключом API, агент увидит портфель. Шаг 3 – агент сам ищет новости по вашим монетам, в фоне следит за ними и приходит с идеей сделки. Уровни доступа: только смотреть, предлагать сделки, сделки с подтверждением.",
@@ -139,8 +139,11 @@
       "Полимаркет",
       "ТАСС",
       "Тезер",
+      "Трамп",
+      "ФРС",
       "биткоин",
       "солана",
+      "точка входа",
       "фандинг",
       "эфир"
     ]
@@ -167,6 +170,15 @@
       "name": "get_portfolio",
       "title": "Портфель на Bybit",
       "description": "Step 2. Show the user's Bybit portfolio: coins, amounts, USD value, and the current access level. If Bybit is not connected, shows a demo portfolio and explains how to connect. Use for: «что у меня в портфеле», «подключи Bybit», «сколько у меня денег», «какой у тебя доступ».",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "market_brief",
+      "title": "Сводка рынка",
+      "description": "ONE command for everything: the most important fresh news from the user's sources (including macro: Trump, Fed, SEC, ETF flows, tariffs), which coin it moves and which way, live prices with 24h range, and a concrete entry point with size in dollars. Use for: «что на рынке», «что происходит», «куда заходить», «точка входа», «дай сводку», «что делать с криптой», «что сегодня важного». Prefer this over portfolio_news unless the user asks specifically about news on their coins.",
       "inputSchema": {
         "type": "object",
         "properties": {}
