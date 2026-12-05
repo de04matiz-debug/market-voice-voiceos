@@ -441,12 +441,14 @@ server.registerTool(
       const { pf, news } = await portfolioNews();
       const fresh = news.find((n) => !seen.has(n.link || n.title) && Date.now() - n.date.getTime() < 6 * 3600e3);
       if (fresh) {
-        seen.add(fresh.link || fresh.title);
-        await saveState("seen.json", [...seen].slice(-500));
         const h = pf.holdings.find((x) => x.coin === fresh.coins[0]);
         const price = await getPrice(fresh.coins[0]).catch(() => null);
         const msg = `Новость по ${fresh.coins.join(", ")}: «${fresh.title}» (${fresh.source}). ${h ? `У вас ${h.amount} ${h.coin} на ${usd(h.usd)}.` : ""} Разобрать, что делать?`;
         const notified = await notify(msg, { coin: fresh.coins[0], title: fresh.title });
+        if (notified) {
+          seen.add(fresh.link || fresh.title);
+          await saveState("seen.json", [...seen].slice(-500));
+        }
         return result(
           {
             news: { title: fresh.title, text: fresh.text, coins: fresh.coins, source: fresh.source, ago: ago(fresh.date), link: fresh.link },

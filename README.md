@@ -73,7 +73,7 @@ bun install
 bun verify.ts   # проверка без VoiceOS: MCP-сервер, сверка инструментов с манифестом, вызов каждого
 ```
 
-В VoiceOS: Settings → Agent Mode → Integrations → Install from folder → выбрать эту папку. Ключ Bybit для демо-счёта: bybit.com → Demo Trading → API.
+Для установки выбирайте собранную папку `app/`. Для проверки пакета на Windows задайте в PowerShell `$env:VERIFY_SERVER="app/server.ts"` и `$env:VERIFY_VOICEOS_EXE="C:/Program Files/VoiceOS/VoiceOS.exe"`, затем выполните `bun verify.ts`. Команда запускает сервер в среде исполнения установленного VoiceOS и проверяет его через тестовый MCP-клиент. Ключ Bybit для демо-счёта: bybit.com → Demo Trading → API.
 
 ## Устройство
 

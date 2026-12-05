@@ -15,6 +15,12 @@ export async function publicSpotMarket(raw: string, now = Date.now()): Promise<M
     .filter((c: Candle) => c.time + 300_000 <= now).sort((a: Candle, b: Candle) => a.time - b.time);
   const asOf = Number(ticker.time);
   if (!Number.isFinite(asOf)) throw new Error("У котировки нет времени биржи");
+  // The exchange clock can lead the workstation slightly. Keep the original
+  // timestamp and wait for it before validating, without accepting future data.
+  const leadMs = asOf - Date.now();
+  if (leadMs > 0 && leadMs <= 5_000) {
+    await new Promise(resolve => setTimeout(resolve, leadMs + 1));
+  }
   const positive = (v: unknown) => Number(v) > 0 && Number.isFinite(Number(v)) ? Number(v) : null;
   return { symbol, product: "spot", currency: "USDT", as_of: new Date(asOf).toISOString(), last: Number(t.lastPrice),
     bid: positive(t.bid1Price), ask: positive(t.ask1Price), turnover_24h: Number(t.turnover24h),

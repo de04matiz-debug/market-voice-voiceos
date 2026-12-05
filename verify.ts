@@ -1,12 +1,34 @@
 // Проверка без VoiceOS: поднимает server.ts как MCP-сервер, сверяет инструменты с манифестом
 // и вызывает каждый. Запуск: bun verify.ts
+import { z } from "zod";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import manifest from "./voiceos.integration.json";
+import { readFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
+const entry = resolve(process.env.VERIFY_SERVER ?? "server.ts");
+const manifest = JSON.parse(await readFile(join(dirname(entry), "voiceos.integration.json"), "utf8")) as { tools: { name: string }[] };
+const host = process.env.VERIFY_VOICEOS_EXE;
+const shim = host && pathToFileURL(join(dirname(host), "resources", "integration-runtime", "node-shim.mjs")).href;
 const client = new Client({ name: "verify", version: "1.0.0" });
 const dir = process.env.MARKET_VOICE_DIR || (await import("node:os")).tmpdir() + "/market-voice-verify";
-await client.connect(new StdioClientTransport({ command: process.execPath, args: [process.env.VERIFY_SERVER ?? "server.ts"], env: { ...(process.env as Record<string, string>), MARKET_VOICE_DIR: dir, ACCESS_LEVEL: "suggest", BYBIT_ENV: "demo", BYBIT_API_KEY: "", BYBIT_API_SECRET: "", TAVILY_API_KEY: "" } }));
+let notificationRequests = 0;
+client.setRequestHandler(z.object({
+  method: z.literal("voiceos/reminders/trigger"),
+  params: z.object({ message: z.string().min(1), actions: z.array(z.object({ id: z.string(), label: z.string() })) }),
+}), async () => ({ notificationId: `verify-${++notificationRequests}` }));
+await client.connect(new StdioClientTransport({
+  command: host || process.execPath,
+  cwd: dirname(entry),
+  args: shim ? ["--experimental-transform-types", "--no-warnings", "--import", shim, entry] : [entry],
+  env: {
+    ...(process.env as Record<string, string>),
+    ...(host ? { ELECTRON_RUN_AS_NODE: "1" } : {}),
+    MARKET_VOICE_DIR: dir, ACCESS_LEVEL: "suggest", BYBIT_ENV: "demo",
+    BYBIT_API_KEY: "", BYBIT_API_SECRET: "", TAVILY_API_KEY: "",
+  },
+}));
 
 const { tools } = await client.listTools();
 const served = tools.map((t) => t.name).sort().join(",");
@@ -38,7 +60,12 @@ for (const [name, args, mustFail] of calls) {
     continue;
   }
   if (res.isError) { failed++; console.log(`✗ ${name} ${JSON.stringify(args)}: ${res.content?.[0]?.text}`); continue; }
-  const blocks = JSON.parse(res.content[0].text)._voiceos_glance?.blocks ?? [];
+  const payload = JSON.parse(res.content[0].text);
+  if (name === "watch_portfolio" && payload.news && !(payload.notified && notificationRequests > 0)) {
+    failed++;
+    console.log("✗ Фоновое наблюдение не передало уведомление тестовому клиенту");
+  }
+  const blocks = payload._voiceos_glance?.blocks ?? [];
   const ok = blocks.length >= 1 && blocks.length <= 3;
   if (!ok) failed++;
   console.log(`${ok ? "✓" : "✗"} ${name} ${JSON.stringify(args)}: ${blocks.length} блока`);
